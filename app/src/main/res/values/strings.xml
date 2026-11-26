@@ -63,6 +63,7 @@
     <string name="reason_working">السيرفر رد والباقة موجودة — تنفع تتثبت</string>
     <string name="reason_pending">مستنية فحص النظام — دوس "افحص من الموبايل"</string>
     <string name="reason_pending_manual">النظام مش متاح على الموبايل ده — افحص من حوار النظام وعلم النتيجة</string>
+    <string name="reason_dialog_opened">حوار النظام اتفتح — شوف النتيجة فيه وعلمها هنا (لو الكود سليم دوس إلغاء في الحوار)</string>
 
     <!-- رسائل -->
     <string name="added_count">اتضاف %1$d كود جديد</string>

@@ -117,6 +117,14 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        // رقم الإصدار تحت العنوان — عشان نعرف أي نسخة اللي شغالة على الموبايل.
+        try {
+            val info = packageManager.getPackageInfo(packageName, 0)
+            binding.versionText.text = "الإصدار ${info.versionName ?: "?"}"
+        } catch (e: Exception) {
+            binding.versionText.text = ""
+        }
+
         store = CodeStore(this)
         systemCheckAvailable = EsimSystemChecker.isAvailable(this)
 
@@ -412,7 +420,7 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
                 continue
             }
             code.manualFallback = true
-            code.reason = getString(R.string.reason_pending_manual)
+            code.reason = getString(R.string.reason_dialog_opened)
             store.update(code)
             reloadCodes()
             return

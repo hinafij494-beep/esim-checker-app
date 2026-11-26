@@ -48,7 +48,7 @@ data class EsimCode(
             .removePrefix("lpa.")
         val parts = name.split(".")
         if (parts.size >= 2) name = parts[parts.size - 2]
-        return name.replaceFirstChar { it.uppercase() }
+        return name.replaceFirstChar { it.uppercaseChar() }
     }
 }
 

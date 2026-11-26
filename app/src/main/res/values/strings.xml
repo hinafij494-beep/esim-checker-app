@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فاحص أكواد eSIM</string>
+
+    <!-- الشاشة الرئيسية -->
+    <string name="subtitle">فحص بس — مفيش حاجة بتتثبت</string>
+    <string name="group_title">جروبنا على تليجرام</string>
+    <string name="group_desc">عروض eSIM مجانية كل يوم — ادخل الجروب وتابع معانا</string>
+    <string name="group_join">ادخل الجروب</string>
+    <string name="group_open_failed">مش قادر أفتح اللينك — انسخه من الإعدادات</string>
+
+    <!-- الإدخال -->
+    <string name="input_title">ضيف الأكواد</string>
+    <string name="pick_images">صور QR من المعرض</string>
+    <string name="take_photo">صوّر QR بالكاميرا</string>
+    <string name="paste_codes">لصق أكواد</string>
+    <string name="import_txt">استيراد ملف نصي</string>
+    <string name="paste_hint">الصق الأكواد هنا — كل كود في سطر</string>
+    <string name="paste_add">ضيف الأكواد</string>
+    <string name="cancel">إلغاء</string>
+
+    <!-- الفحص -->
+    <string name="check_all">افحص الكل</string>
+    <string name="checking">جارٍ الفحص…</string>
+    <string name="precheck_running">الفحص الأولي شغال في الخلفية…</string>
+    <string name="system_check_running">فحص النظام شغال — خليك في التطبيق لحد ما يخلص</string>
+    <string name="system_check_note">الفحص الحقيقي بيتم من نظام الموبايل نفسه (لازم التطبيق يفضل مفتوح قدامك) — أندرويد بيطلع حوار "إضافة" مرة لكل كود، وده من النظام مش من التطبيق.</string>
+
+    <!-- القوائم -->
+    <string name="section_working">الأكواد الشغالة — تنفع تتثبت</string>
+    <string name="section_broken">الأكواد البايظة / المستخدمة</string>
+    <string name="section_pending">لسه ما اتفحصتش من الموبايل</string>
+    <string name="copy_all">نسخ الكل</string>
+    <string name="copied_count">اتنسخ %1$d كود</string>
+    <string name="copied_one">اتنسخ الكود</string>
+    <string name="check_from_phone">افحص من الموبايل</string>
+    <string name="open_system_check">افتح فحص النظام</string>
+    <string name="mark_working">✅ ينفع يتثبت</string>
+    <string name="mark_broken">❌ مستخدمة / بايظة</string>
+    <string name="copy_code">انسخ الكود</string>
+    <string name="delete_code">امسح</string>
+    <string name="clear_all">مسح الكل</string>
+    <string name="clear_confirm">تمسح كل الأكواد؟</string>
+    <string name="yes">أيوه</string>
+    <string name="no">لأ</string>
+    <string name="empty_list">مفيش أكواد هنا لسه</string>
+
+    <!-- أسباب البوظان -->
+    <string name="reason_bad_format">صيغة الكود غلط — لازم يكون LPA:1$سيرفر$كود أو كود تفعيل سليم</string>
+    <string name="reason_duplicate">الكود ده مكرر — اتفحص قبل كده</string>
+    <string name="reason_server_dead">سيرفر الشركة مش بيرد</string>
+    <string name="reason_used">مستخدمة بالفعل — الباقة دي متثبتة على جهاز تاني</string>
+    <string name="reason_likely_used">السيرفر رفض الكود ده — في الغالب الباقة مستخدمة بالفعل على جهاز تاني</string>
+    <string name="reason_detail_code">كود الخطأ: %1$d</string>
+    <string name="reason_server_refused">السيرفر رفض الكود ده</string>
+    <string name="reason_no_smdp">الكود ناقص عنوان السيرفر — محتاج الكود الكامل LPA:1$سيرفر$كود</string>
+    <string name="reason_no_euicc">الموبايل ده مفيهوش eSIM — الفحص من النظام مش متاح</string>
+    <string name="reason_metadata_failed">النظام مقدرش يجيب بيانات الباقة</string>
+    <string name="reason_timeout">الفحص طول — جرب الكود ده لوحده</string>
+    <string name="reason_manual_broken">اتعلمت يدوي: مستخدمة / بايظة</string>
+    <string name="reason_manual_working">اتعلمت يدوي: ينفع تتثبت</string>
+    <string name="reason_working">السيرفر رد والباقة موجودة — تنفع تتثبت</string>
+    <string name="reason_pending">مستنية فحص النظام — دوس "افحص من الموبايل"</string>
+    <string name="reason_pending_manual">النظام مش متاح على الموبايل ده — افحص من حوار النظام وعلم النتيجة</string>
+
+    <!-- رسائل -->
+    <string name="added_count">اتضاف %1$d كود جديد</string>
+    <string name="no_qr_in_image">الصورة دي مفيهاش QR</string>
+    <string name="no_codes_found">مفيش أكواد في اللي اخترته</string>
+    <string name="all_checked">خلصنا — كل الأكواد اتفحصت</string>
+    <string name="need_codes_first">ضيف أكواد الأول</string>
+    <string name="camera_unavailable">الكاميرا مش متاحة</string>
+    <string name="system_check_unavailable">فحص النظام مش متاح على الموبايل ده — استخدم زرار "افتح فحص النظام" وعلم النتيجة بنفسك</string>
+</resources>

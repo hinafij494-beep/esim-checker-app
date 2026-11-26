@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy_bg">#0B1220</color>
+    <color name="navy_card">#16233A</color>
+    <color name="navy_card2">#1D2F4D</color>
+    <color name="accent_blue">#2E7CF6</color>
+    <color name="accent_blue_dark">#1D5FCC</color>
+    <color name="text_primary">#F2F5FA</color>
+    <color name="text_secondary">#A9B8CE</color>
+    <color name="green_ok">#22C55E</color>
+    <color name="red_bad">#EF4444</color>
+    <color name="amber_wait">#F59E0B</color>
+    <color name="divider">#26364F</color>
+</resources>

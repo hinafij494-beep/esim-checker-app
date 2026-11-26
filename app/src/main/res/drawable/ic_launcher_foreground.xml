@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#0B1220"
+        android:pathData="M0,0h108v108H0z" />
+    <!-- SIM card -->
+    <path
+        android:fillColor="#2E7CF6"
+        android:pathData="M34,26h40a6,6 0 0,1 6,6v50a6,6 0 0,1 -6,6H34a6,6 0 0,1 -6,-6V32a6,6 0 0,1 6,-6z" />
+    <path
+        android:fillColor="#0B1220"
+        android:pathData="M40,26h12v14H40zM54,26h14l6,6v8H54zM28,44h10v12H28zM28,58h10v12H28zM40,58h12v12H40zM54,58h12v12H54zM68,58h6v12h-6zM40,72h12v10H40zM54,72h12v10H54z" />
+    <!-- check mark -->
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M46,84l6,6 12,-12 -3,-3 -9,9 -3,-3z" />
+</vector>

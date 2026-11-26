@@ -24,7 +24,7 @@
     <string name="checking">جارٍ الفحص…</string>
     <string name="precheck_running">الفحص الأولي شغال في الخلفية…</string>
     <string name="system_check_running">فحص النظام شغال — خليك في التطبيق لحد ما يخلص</string>
-    <string name="system_check_note">الفحص الحقيقي بيتم من نظام الموبايل نفسه (لازم التطبيق يفضل مفتوح قدامك) — أندرويد بيطلع حوار "إضافة" مرة لكل كود، وده من النظام مش من التطبيق.</string>
+    <string name="system_check_note">الفحص الحقيقي من نظام الموبايل نفسه: هيفتح لك شاشة إدارة الـ eSIM، تدوس «إضافة eSIM» وتلصق الكود اللي نسخته من هنا، والنظام يقولك الكود سليم ولا مستخدم — وانت بتلغي من غير ما تثبّت حاجة.</string>
 
     <!-- القوائم -->
     <string name="section_working">الأكواد الشغالة — تنفع تتثبت</string>
@@ -64,6 +64,7 @@
     <string name="reason_pending">مستنية فحص النظام — دوس "افحص من الموبايل"</string>
     <string name="reason_pending_manual">النظام مش متاح على الموبايل ده — افحص من حوار النظام وعلم النتيجة</string>
     <string name="reason_dialog_opened">حوار النظام اتفتح — شوف النتيجة فيه وعلمها هنا (لو الكود سليم دوس إلغاء في الحوار)</string>
+    <string name="reason_sim_manager_opened">اتفتحت شاشة إدارة الـ eSIM — دوس «إضافة eSIM» والصق الكود، وبعدين علّم النتيجة هنا</string>
 
     <!-- رسائل -->
     <string name="added_count">اتضاف %1$d كود جديد</string>

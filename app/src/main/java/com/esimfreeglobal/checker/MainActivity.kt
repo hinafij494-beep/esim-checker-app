@@ -366,7 +366,9 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
     // ---------- فحص النظام (واجهة — كود ورا كود) ----------
 
     private fun startSystemQueue() {
-        if (currentCheckingId != null) return
+        // لو فيه كود عالق مستني التعليم (المستخدم رجع من النظام من غير
+        // ما يعلم)، "افحص الكل" بيعيد الطابور من الأول بدل ما يسكت.
+        currentCheckingId = null
         val all = store.loadAll()
         // الكود العريان (من غير سيرفر) مينفعش يتفحص من النظام
         for (code in all) {
@@ -420,7 +422,7 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
                 continue
             }
             code.manualFallback = true
-            code.reason = getString(R.string.reason_dialog_opened)
+            code.reason = getString(R.string.reason_sim_manager_opened)
             store.update(code)
             reloadCodes()
             return
@@ -439,24 +441,23 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
 
     override fun onSystemCheck(code: EsimCode) {
         if (systemCheckAvailable) {
-            if (code.id !in systemQueue && code.id != currentCheckingId) {
+            // لو فيه كود عالق مستني التعليم، رجّعه آخر الطابور وحرّك
+            // الطابور من الكود اللي اتداس عليه — بدل ما الزرار يسكت.
+            val stuckId = currentCheckingId
+            currentCheckingId = null
+            if (stuckId != null && stuckId != code.id) {
+                systemQueue.addLast(stuckId)
+            }
+            if (code.id !in systemQueue) {
                 systemQueue.addFirst(code.id)
             }
-            if (currentCheckingId == null) processNextSystemCode()
+            processNextSystemCode()
         } else {
-            // Fallback: افتح حوار النظام من المتصفح — والنتيجة بتتعلم يدوي
-            val link = EsimSystemChecker.systemCheckLink(code)
-            if (link != null) {
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
-                } catch (e: Exception) {
-                    Toast.makeText(
-                        this,
-                        R.string.system_check_unavailable,
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
+            Toast.makeText(
+                this,
+                R.string.system_check_unavailable,
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 

@@ -2,7 +2,6 @@ package com.esimfreeglobal.checker
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.telephony.euicc.EuiccManager
 
 /**
@@ -10,13 +9,17 @@ import android.telephony.euicc.EuiccManager
  *
  * ملاحظة مهمة وصريحة: دالة EuiccManager.getDownloadableSubscriptionMetadata
  * مخفية (@SystemApi) ومش موجودة في الـ SDK العام — يعني مفيش أي تطبيق
- * عادي يقدر يستدعيها أو يقرأ حكم النظام أوتوماتيك. الحكم بيظهر بس
- * في حوار "إضافة eSIM" بتاع النظام نفسه.
+ * عادي يقدر يستدعيها أو يقرأ حكم النظام أوتوماتيك. ودالة
+ * downloadSubscription() المباشرة محتاجة صلاحية WRITE_EMBEDDED_SUBSCRIPTIONS
+ * أو صلاحيات شركة اتصالات — تطبيق عادي ميقدرش ياخدها.
  *
- * اللي التطبيق بيعمله: بيفتح حوار النظام للكود (من غير أي تثبيت —
- * المستخدم بيلغي من الحوار لو الكود سليم)، والمستخدم بيعلّم النتيجة
- * بضغطة واحدة (شغالة / بايظة) فالكود بيتنقل لوحده للقايمة الصح.
- * الفحص الأولي (صيغة + مكرر + سيرفر) بيشتغل أوتوماتيك في الخلفية.
+ * لينك الـ Universal Link (esimsetup.android.com) كان بيفتح كروم على
+ * موبايلات زي سامسونج لأن النظام مش بيلتقط اللينك — فالطريق المضمون
+ * لتطبيق عادي هو شاشة إدارة الـ eSIM بتاعة النظام نفسها
+ * (ACTION_MANAGE_EMBEDDED_SUBSCRIPTIONS — الطريق الرسمي الموثق
+ * للتطبيقات اللي مش LPA): المستخدم بيدوس "إضافة eSIM" وبيلصق الكود
+ * اللي نسخه من التطبيق، والنظام بيقول سليم ولا مستخدم، وبيلغي من
+ * غير ما يثبّت حاجة — وبعدين بيعلّم النتيجة بضغطة واحدة في التطبيق.
  */
 object EsimSystemChecker {
 
@@ -34,15 +37,12 @@ object EsimSystemChecker {
     }
 
     /**
-     * يفتح حوار "إضافة eSIM" بتاع النظام لكود واحد — من غير أي تثبيت.
-     * لو الكود سليم الحوار بيعرض الإضافة والمستخدم بيلغي؛
-     * ولو مستخدم بالفعل الحوار نفسه بيقول كده.
-     * @return false لو مقدرناش نفتح الحوار أصلاً (الكود ناقص السيرفر).
+     * يفتح شاشة إدارة الـ eSIM بتاعة النظام — من غير أي متصفح.
+     * @return false لو مقدرناش نفتح الشاشة أصلاً.
      */
     fun openSystemCheck(context: Context, code: EsimCode): Boolean {
-        val link = systemCheckLink(code) ?: return false
         return try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).apply {
+            val intent = Intent(EuiccManager.ACTION_MANAGE_EMBEDDED_SUBSCRIPTIONS).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
@@ -50,16 +50,5 @@ object EsimSystemChecker {
         } catch (e: Exception) {
             false
         }
-    }
-
-    /**
-     * لينك فحص النظام — بيفتح حوار "إضافة eSIM" بتاع النظام.
-     * الصيغة الرسمية (Universal Link): المسار لازم يكون
-     * /esim_qrcode_provisioning والـ LPA زي ما هو من غير ترميز —
-     * المسار القديم /esi مش موجود على سيرفر جوجل أصلاً (404).
-     */
-    fun systemCheckLink(code: EsimCode): String? {
-        val lpa = code.lpaString() ?: return null
-        return "https://esimsetup.android.com/esim_qrcode_provisioning?carddata=$lpa"
     }
 }

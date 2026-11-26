@@ -58,19 +58,17 @@ class PreCheckWorker(
             }
 
             // 3) السيرفر — محاولة HTTPS سريعة؛ أي رد HTTP يعني السيرفر حي.
-            // فشل DNS/TLS أو المهلة = السيرفر مش بيرد.
+            // مهم: فشل المحاولة مش حكم على الكود — سيرفرات SM-DP+
+            // أغلبها مبتردش على طلب GET عادي (بتستنى طلبات بروتوكول
+            // الـ RSP على مسار معين)، فالكود السليم كان بيتعلم "بايظ"
+            // غلط. الحكم الحقيقي بييجي من حوار النظام بس، فالكود
+            // بيفضل مستني فحص النظام حتى لو المحاولة فشلت.
             val smdp = parsed.first
-            if (!smdp.isNullOrBlank()) {
-                if (!isServerReachable(smdp)) {
-                    code.status = CodeStatus.BROKEN
-                    code.reason = applicationContext.getString(R.string.reason_server_dead)
-                    changed = true
-                    continue
-                }
+            if (!smdp.isNullOrBlank() && !isServerReachable(smdp)) {
+                code.reason = applicationContext.getString(R.string.reason_server_unverified)
+            } else {
+                code.reason = applicationContext.getString(R.string.reason_pending)
             }
-
-            // عدّى الفحص الأولي — مستني فحص النظام
-            code.reason = applicationContext.getString(R.string.reason_pending)
             changed = true
         }
 
@@ -82,8 +80,8 @@ class PreCheckWorker(
         return try {
             val url = URL("https://$host/")
             val conn = url.openConnection() as HttpsURLConnection
-            conn.connectTimeout = 5000
-            conn.readTimeout = 5000
+            conn.connectTimeout = 10000
+            conn.readTimeout = 10000
             conn.requestMethod = "GET"
             conn.instanceFollowRedirects = true
             // أي رد HTTP (حتى 404/405) يعني السيرفر موجود وبيرد
@@ -91,7 +89,14 @@ class PreCheckWorker(
             conn.disconnect()
             true
         } catch (e: Exception) {
-            false
+            // المحاولة فشلت — جرّب الـ DNS: لو الدومين بيتحل يبقى
+            // السيرفر موجود، والمشكلة في البروتوكول مش في الكود.
+            try {
+                java.net.InetAddress.getByName(host)
+                true
+            } catch (e2: Exception) {
+                false
+            }
         }
     }
 }

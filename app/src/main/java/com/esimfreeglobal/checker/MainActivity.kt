@@ -140,6 +140,22 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
 
         reloadCodes()
 
+        // إصلاح بيانات قديمة: أكواد اتعلمت "بايظة" في النسخة اللي فاتت
+        // بسبب فشل فحص السيرفر بس — رجّعها للفحص من جديد بالمنطق المتصلح.
+        val wronglyBroken = store.loadAll().filter {
+            it.status == CodeStatus.BROKEN &&
+                it.reason == getString(R.string.reason_server_dead)
+        }
+        if (wronglyBroken.isNotEmpty()) {
+            for (code in wronglyBroken) {
+                code.status = CodeStatus.NOT_CHECKED
+                code.reason = ""
+                code.manualFallback = false
+                store.update(code)
+            }
+            reloadCodes()
+        }
+
         // لو فيه أكواد لسه ما اتفحصتش خالص (مثلاً التطبيق اتقفل قبل كده)،
         // شغّل الفحص الأولي أوتوماتيك.
         val pending = store.loadAll()

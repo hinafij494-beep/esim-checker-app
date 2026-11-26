@@ -49,6 +49,7 @@
     <string name="reason_bad_format">صيغة الكود غلط — لازم يكون LPA:1$سيرفر$كود أو كود تفعيل سليم</string>
     <string name="reason_duplicate">الكود ده مكرر — اتفحص قبل كده</string>
     <string name="reason_server_dead">سيرفر الشركة مش بيرد</string>
+    <string name="reason_server_unverified">مقدرناش نتأكد من سيرفر الشركة من هنا — الحكم من فحص الموبايل</string>
     <string name="reason_used">مستخدمة بالفعل — الباقة دي متثبتة على جهاز تاني</string>
     <string name="reason_likely_used">السيرفر رفض الكود ده — في الغالب الباقة مستخدمة بالفعل على جهاز تاني</string>
     <string name="reason_detail_code">كود الخطأ: %1$d</string>

@@ -8,8 +8,6 @@ import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -53,20 +51,20 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
     // طابور فحص النظام (كود ورا كود — النظام بيفرض حوار لكل كود)
     private val systemQueue: ArrayDeque<String> = ArrayDeque()
     private var currentCheckingId: String? = null
-    private val timeoutHandler = Handler(Looper.getMainLooper())
-    private val timeoutRunnable = Runnable { onSystemCheckTimeout() }
 
     private var preCheckLiveData: LiveData<WorkInfo>? = null
-    private val preCheckObserver = Observer<WorkInfo> { info ->
-        if (info == null) return@Observer
-        if (info.state.isFinished) {
-            preCheckLiveData?.removeObserver(preCheckObserver)
-            preCheckLiveData = null
-            binding.progressBar.visibility = View.GONE
-            reloadCodes()
-            if (autoStartSystemAfterPrecheck) {
-                autoStartSystemAfterPrecheck = false
-                startSystemQueue()
+    private val preCheckObserver = object : Observer<WorkInfo> {
+        override fun onChanged(info: WorkInfo?) {
+            if (info == null) return
+            if (info.state.isFinished) {
+                preCheckLiveData?.removeObserver(this)
+                preCheckLiveData = null
+                binding.progressBar.visibility = View.GONE
+                reloadCodes()
+                if (autoStartSystemAfterPrecheck) {
+                    autoStartSystemAfterPrecheck = false
+                    startSystemQueue()
+                }
             }
         }
     }
@@ -154,22 +152,11 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
 
     override fun onResume() {
         super.onResume()
-        MetadataEvents.listener = { codeId, _ ->
-            if (codeId == currentCheckingId) {
-                timeoutHandler.removeCallbacks(timeoutRunnable)
-                currentCheckingId = null
-                reloadCodes()
-                processNextSystemCode()
-            } else {
-                reloadCodes()
-            }
-        }
         reloadCodes()
     }
 
     override fun onPause() {
         super.onPause()
-        MetadataEvents.listener = null
     }
 
     // ---------- دعاية الجروب ----------
@@ -200,12 +187,13 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
         try {
             val dir = File(cacheDir, "qr_photos").apply { mkdirs() }
             val file = File(dir, "capture_${System.currentTimeMillis()}.jpg")
-            photoUri = FileProvider.getUriForFile(
+            val uri = FileProvider.getUriForFile(
                 this,
                 "com.esimfreeglobal.checker.fileprovider",
                 file
             )
-            takePhotoLauncher.launch(photoUri)
+            photoUri = uri
+            takePhotoLauncher.launch(uri)
         } catch (e: Exception) {
             Toast.makeText(this, R.string.camera_unavailable, Toast.LENGTH_SHORT).show()
         }
@@ -384,7 +372,7 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
 
     private fun processNextSystemCode() {
         while (currentCheckingId == null) {
-            val nextId = systemQueue.removeFirstOrNull()
+            val nextId = systemQueue.pollFirst()
             if (nextId == null) {
                 binding.progressBar.visibility = View.GONE
                 binding.statusText.text = getString(R.string.all_checked)
@@ -398,8 +386,10 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
             binding.progressBar.visibility = View.VISIBLE
             binding.statusText.text = getString(R.string.system_check_running)
             currentCheckingId = nextId
-            val started = EsimSystemChecker.startMetadataCheck(this, code)
-            if (!started) {
+            // بيفتح حوار النظام للكود — الحكم بيظهر في الحوار نفسه،
+            // والمستخدم بيعلّم النتيجة (شغالة / بايظة) فالطابور بيكمل لوحده.
+            val opened = EsimSystemChecker.openSystemCheck(this, code)
+            if (!opened) {
                 currentCheckingId = null
                 code.manualFallback = true
                 code.reason = getString(R.string.reason_pending_manual)
@@ -407,21 +397,12 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
                 reloadCodes()
                 continue
             }
-            timeoutHandler.postDelayed(timeoutRunnable, 45_000)
+            code.manualFallback = true
+            code.reason = getString(R.string.reason_pending_manual)
+            store.update(code)
+            reloadCodes()
             return
         }
-    }
-
-    private fun onSystemCheckTimeout() {
-        val id = currentCheckingId ?: return
-        currentCheckingId = null
-        val code = store.loadAll().firstOrNull { it.id == id }
-        if (code != null && code.status == CodeStatus.NOT_CHECKED) {
-            code.reason = getString(R.string.reason_timeout)
-            store.update(code)
-        }
-        reloadCodes()
-        processNextSystemCode()
     }
 
     // ---------- CodeAdapter.Callbacks ----------
@@ -467,6 +448,11 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
         code.manualFallback = false
         store.update(code)
         reloadCodes()
+        // كمّل الطابور للكود اللي بعده
+        if (code.id == currentCheckingId) {
+            currentCheckingId = null
+            processNextSystemCode()
+        }
     }
 
     override fun onMarkBroken(code: EsimCode) {
@@ -475,6 +461,11 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
         code.manualFallback = false
         store.update(code)
         reloadCodes()
+        // كمّل الطابور للكود اللي بعده
+        if (code.id == currentCheckingId) {
+            currentCheckingId = null
+            processNextSystemCode()
+        }
     }
 
     override fun onDelete(code: EsimCode) {

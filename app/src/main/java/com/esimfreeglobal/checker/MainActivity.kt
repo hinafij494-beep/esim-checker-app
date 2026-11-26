@@ -53,18 +53,16 @@ class MainActivity : AppCompatActivity(), CodeAdapter.Callbacks {
     private var currentCheckingId: String? = null
 
     private var preCheckLiveData: LiveData<WorkInfo>? = null
-    private val preCheckObserver = object : Observer<WorkInfo> {
-        override fun onChanged(info: WorkInfo?) {
-            if (info == null) return
-            if (info.state.isFinished) {
-                preCheckLiveData?.removeObserver(this)
-                preCheckLiveData = null
-                binding.progressBar.visibility = View.GONE
-                reloadCodes()
-                if (autoStartSystemAfterPrecheck) {
-                    autoStartSystemAfterPrecheck = false
-                    startSystemQueue()
-                }
+    private val preCheckObserver: Observer<WorkInfo> = Observer { info ->
+        if (info == null) return@Observer
+        if (info.state.isFinished) {
+            preCheckLiveData?.removeObserver(preCheckObserver)
+            preCheckLiveData = null
+            binding.progressBar.visibility = View.GONE
+            reloadCodes()
+            if (autoStartSystemAfterPrecheck) {
+                autoStartSystemAfterPrecheck = false
+                startSystemQueue()
             }
         }
     }

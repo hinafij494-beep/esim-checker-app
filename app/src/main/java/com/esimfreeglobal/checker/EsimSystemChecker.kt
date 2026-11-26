@@ -52,10 +52,14 @@ object EsimSystemChecker {
         }
     }
 
-    /** لينك فحص النظام — بيفتح حوار "إضافة eSIM" بتاع النظام. */
+    /**
+     * لينك فحص النظام — بيفتح حوار "إضافة eSIM" بتاع النظام.
+     * الصيغة الرسمية (Universal Link): المسار لازم يكون
+     * /esim_qrcode_provisioning والـ LPA زي ما هو من غير ترميز —
+     * المسار القديم /esi مش موجود على سيرفر جوجل أصلاً (404).
+     */
     fun systemCheckLink(code: EsimCode): String? {
         val lpa = code.lpaString() ?: return null
-        val encoded = java.net.URLEncoder.encode(lpa, "UTF-8")
-        return "https://esimsetup.android.com/esi?carddata=$encoded"
+        return "https://esimsetup.android.com/esim_qrcode_provisioning?carddata=$lpa"
     }
 }
